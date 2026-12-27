@@ -6,7 +6,7 @@ import { RequestForm } from './RequestForm';
 import { CustomerOrder } from './CustomerOrder';
 import { PartnerOrder } from './PartnerOrder';
 import { type Order, type NewRequest, type OrderAction, money } from '../market/model';
-import { api, ApiError, type Account } from '../market/account';
+import { api, ApiError, cloudConfigured, type Account } from '../market/account';
 import '../styles/market.css';
 
 type Tab = 'home'|'orders'|'profile'|'new'|'requests'|'active'|'earnings';
@@ -20,7 +20,7 @@ export function DemoMarketplace({active,account,onLogout,onExpired}:{active:bool
  const [notice,setNotice]=useState('');
  const [selected,setSelected]=useState<string|null>(null);
  const [category,setCategory]=useState('Grocery');
- useEffect(()=>{let live=true;const poll=async()=>{if(busy.current)return;try{const v=await api<{orders:Order[]}>('orders');if(live&&!busy.current){setMode('shared');setOrders(v.orders)}}catch(e){if(!live)return;if(e instanceof ApiError&&e.status===401){onExpired();return}setMode('offline');setOrders([])}};void poll();const timer=window.setInterval(()=>void poll(),1600);return()=>{live=false;window.clearInterval(timer)}},[onExpired]);
+ useEffect(()=>{let live=true;const poll=async()=>{if(busy.current)return;try{const v=await api<{orders:Order[]}>('orders');if(live&&!busy.current){setMode('shared');setOrders(v.orders)}}catch(e){if(!live)return;if(e instanceof ApiError&&e.status===401){onExpired();return}setMode('offline');setOrders([])}};void poll();const timer=window.setInterval(()=>void poll(),cloudConfigured?6000:1600);return()=>{live=false;window.clearInterval(timer)}},[onExpired]);
  useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),3500);return()=>window.clearTimeout(id)},[notice]);
  const go=(t:Tab)=>{setTab(t);setSelected(null);setNotice('')};
  const send=async(payload:unknown)=>{const v=await api<{orders:Order[];orderId?:string}>('action',payload);setOrders(v.orders);return v};
@@ -45,7 +45,7 @@ export function DemoMarketplace({active,account,onLogout,onExpired}:{active:bool
     <div className="mk-section-head"><h2>Shop by category</h2><span>Start an errand</span></div><div className="mk-categories">{([{Icon:ShoppingBasket,label:'Grocery'},{Icon:Croissant,label:'Bakery'},{Icon:Apple,label:'Produce'},{Icon:BookOpen,label:'Books'},{Icon:Droplets,label:'Essentials'},{Icon:Smartphone,label:'Electronics'},{Icon:PawPrint,label:'Pet supplies'},{Icon:ShoppingBag,label:'Other'}]).map(({Icon,label})=><button key={label} onClick={()=>openRequest(label)}><span><Icon size={21} strokeWidth={1.9}/></span>{label}</button>)}</div>
     <div className="mk-section-head"><h2>Active delivery</h2><button onClick={()=>go('orders')}>View all</button></div>
     {activeOrders.length?activeOrders.slice(0,2).map(o=><Card key={o.id}><OrderHeader o={o}/><div className="mk-row mk-cost"><span>Delivery fee</span><b>{money(o.agreedFee??o.counterFee??o.offeredFee)}</b></div><Button secondary onClick={()=>{go('orders');setSelected(o.id)}}>View request <ArrowRight size={16}/></Button></Card>):<Empty text="No active delivery"/>}
-    <div className="mk-note"><ShieldCheck size={20}/> Private test environment. Use fictional data for now.</div>
+    <div className="mk-note"><ShieldCheck size={20}/> Online/local test pilot only. No real purchases or deliveries.</div>
    </>}
    {tab==='new'&&role==='customer'&&<RequestForm initialArea={account.area} category={category} onCancel={()=>go('home')} onSubmit={post}/>}
    {tab==='orders'&&role==='customer'&&!detail&&<><div className="mk-section-head"><h2>Shopping requests</h2><button onClick={()=>openRequest()}>+ New</button></div>{orders.length?orders.map(o=><Card key={o.id}><OrderHeader o={o}/><div className="mk-row mk-cost"><span>Item budget</span><b>{money(o.budget)}</b></div><Button secondary onClick={()=>setSelected(o.id)}>View details <ArrowRight size={16}/></Button></Card>):<Empty text="No orders yet"/>}</>}
