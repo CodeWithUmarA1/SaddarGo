@@ -1,0 +1,59 @@
+:root {
+  /* Palette: Pure White & Warm Cream */
+  --sg-white: #ffffff;
+  --sg-cream: #faf8f3;
+  --sg-cream-soft: #f5f1e8;
+  --sg-cream-deep: #ede7da;
+  --sg-border: #e7e0d2;
+  --sg-border-subtle: rgba(11, 61, 46, 0.08);
+
+  /* Palette: Deep Emerald Green */
+  --sg-emerald-950: #052219;
+  --sg-emerald-900: #072d22;
+  --sg-emerald-800: #0b3d2e;
+  --sg-emerald-700: #11523f;
+  --sg-emerald-600: #1b6b53;
+  --sg-emerald-100: #e5efe9;
+  --sg-emerald-50: #f1f6f3;
+
+  /* Palette: Subtle Lime Accents */
+  --sg-lime: #c7f26b;
+  --sg-lime-bright: #d4f784;
+  --sg-lime-muted: #9fd142;
+  --sg-lime-soft: #eef9d4;
+  --sg-lime-glow: rgba(199, 242, 107, 0.28);
+
+  /* Ink / Typography */
+  --sg-ink: #10201a;
+  --sg-ink-secondary: #495b53;
+  --sg-ink-muted: #76867e;
+  --sg-ink-inverse: #faf8f3;
+  --sg-ink-inverse-muted: rgba(250, 248, 243, 0.72);
+
+  /* Typography Families */
+  --sg-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --sg-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii */
+  --sg-radius-xs: 8px;
+  --sg-radius-sm: 12px;
+  --sg-radius-md: 16px;
+  --sg-radius-lg: 22px;
+  --sg-radius-xl: 28px;
+  --sg-radius-pill: 999px;
+
+  /* Elevation */
+  --sg-shadow-xs: 0 1px 2px rgba(11, 61, 46, 0.04);
+  --sg-shadow-sm: 0 4px 14px rgba(11, 61, 46, 0.06);
+  --sg-shadow-md: 0 12px 30px rgba(11, 61, 46, 0.09);
+  --sg-shadow-button: 0 10px 24px -6px rgba(11, 61, 46, 0.36);
+  --sg-shadow-frame:
+    0 30px 70px -20px rgba(7, 45, 34, 0.16),
+    0 8px 24px -8px rgba(7, 45, 34, 0.08),
+    0 0 0 1px rgba(11, 61, 46, 0.06);
+
+  /* Motion */
+  --sg-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --sg-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --sg-ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}

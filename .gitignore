@@ -1,0 +1,9 @@
+node_modules/
+dist/
+backup-codex-*/
+.codex-browser-test*/
+codex-dev*.log
+preview-*.png
+*.local
+.env*
+config/local-db.php
