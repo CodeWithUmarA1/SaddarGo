@@ -1,64 +1,17 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DemoMarketplace } from './screens/DemoMarketplace';
 import { SplashScreen } from './screens/SplashScreen';
-import { WelcomeScreen } from './screens/WelcomeScreen';
-
-type AppScreen = 'splash' | 'welcome' | 'shell';
-
-export function App() {
-  const [screen, setScreen] = useState<AppScreen>('splash');
-  const [splashRunId, setSplashRunId] = useState(0);
-  const [homeResetSignal, setHomeResetSignal] = useState(0);
-
-  const handleSplashComplete = useCallback(() => {
-    setScreen((prev) => (prev === 'splash' ? 'welcome' : prev));
-  }, []);
-
-  const handleReplaySplash = useCallback(() => {
-    setSplashRunId((n) => n + 1);
-    setScreen('splash');
-  }, []);
-
-  const handleGetStarted = useCallback(() => {
-    setHomeResetSignal((n) => n + 1);
-    setScreen('shell');
-  }, []);
-
-  const handleBackToWelcome = useCallback(() => {
-    setScreen('welcome');
-  }, []);
-
-  return (
-    <div className="sg-viewport">
-      <div className="sg-device-shell">
-        <SplashScreen
-          key={splashRunId}
-          active={screen === 'splash'}
-          onComplete={handleSplashComplete}
-        />
-
-        <WelcomeScreen
-          visibility={
-            screen === 'welcome'
-              ? 'active'
-              : screen === 'shell'
-                ? 'hidden-back'
-                : 'hidden-forward'
-          }
-          onGetStarted={handleGetStarted}
-          onReplaySplash={handleReplaySplash}
-        />
-
-        <DemoMarketplace
-          active={screen === 'shell'}
-          resetSignal={homeResetSignal}
-          onBackToWelcome={handleBackToWelcome}
-          onReplaySplash={handleReplaySplash}
-        />
-      </div>
-    </div>
-  );
+import { AuthScreen } from './screens/AuthScreen';
+import { api, type Account } from './market/account';
+export function App(){
+ const [splash,setSplash]=useState(true),[account,setAccount]=useState<Account|null>(null),[ready,setReady]=useState(false),[checking,setChecking]=useState(true);
+ const check=useCallback(async()=>{setChecking(true);try{const result=await api<{user:Account|null}>('session');setAccount(result.user);setReady(true)}catch{setAccount(null);setReady(false)}finally{setChecking(false)}},[]);
+ useEffect(()=>{void check()},[check]);
+ const complete=useCallback(()=>{setSplash(false)},[]);
+ const logout=async()=>{try{await api('logout',{});setAccount(null)}catch{await check()}};
+ return <div className="sg-viewport"><div className="sg-device-shell">
+  <SplashScreen active={splash} onComplete={complete}/>
+  {!splash&&(account&&ready?<DemoMarketplace key={account.id} active account={account} onLogout={()=>void logout()} onExpired={()=>{setAccount(null);void check()}}/>:<AuthScreen ready={ready} checking={checking} onRetry={()=>void check()} onSuccess={a=>setAccount(a)}/>)}
+ </div></div>
 }
-
 export default App;
-

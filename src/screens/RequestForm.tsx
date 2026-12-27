@@ -3,8 +3,8 @@ import { ArrowRight, Plus, X } from 'lucide-react';
 import { type Item, createOrder, money } from '../market/model';
 import { Card, Button } from '../components/market/MarketUI';
 
-export function RequestForm({category,onSubmit,onCancel}:{category:string;onSubmit:(v:Parameters<typeof createOrder>[0])=>void;onCancel:()=>void}){
- const [items,setItems]=useState<Item[]>([{name:'',quantity:''}]);const [area,setArea]=useState('Demo neighborhood');const [market,setMarket]=useState('Saddar market');const [budget,setBudget]=useState('2000');const [fee,setFee]=useState('250');
+export function RequestForm({initialArea,category,onSubmit,onCancel}:{initialArea:string;category:string;onSubmit:(v:Parameters<typeof createOrder>[0])=>void;onCancel:()=>void}){
+ const [items,setItems]=useState<Item[]>([{name:'',quantity:''}]);const [area,setArea]=useState(initialArea);const [market,setMarket]=useState('Saddar market');const [budget,setBudget]=useState('2000');const [fee,setFee]=useState('250');
  const edit=(i:number,key:keyof Item,value:string)=>setItems(prev=>prev.map((item,n)=>n===i?{...item,[key]:value}:item));
  const submit=(e:FormEvent)=>{e.preventDefault();onSubmit({items,area,market,budget:Number(budget),offeredFee:Number(fee)})};
  return <form onSubmit={submit} className="mk-form"><div className="mk-intro"><span className="mk-kicker-dark">{category}</span><h2>What do you need?</h2><p>Build your shopping list and offer a delivery fee.</p></div>

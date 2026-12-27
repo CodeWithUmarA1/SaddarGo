@@ -1,30 +1,26 @@
-# SaddarGo – XAMPP shared demo
+# SaddarGo – authentication-enabled local prototype
 
-## Run and test on private Wi-Fi
-- Start Apache and MySQL in XAMPP. Use http://localhost/saddargo-demo/ on the laptop; on a phone use http://<laptop-private-IP>/saddargo-demo/ on trusted same Wi-Fi. Do not expose this demo to the public Internet or use real addresses, phone numbers or purchases.
-- The source lives in D:\SaddarGo, the Apache bundle in D:\xampp\htdocs\saddargo-demo, and the database is saddargo_demo. Schema source: database/schema.sql. PHP API: backend/api.php. The dedicated local database account configuration is outside Apache's web root; never commit it.
-- Customer: Request Shopping; add items and budget, offer a fee, post. Partner on another browser/phone: go Available, open that exact request, send offer. Customer accepts. Both sides can chat after match. Partner uploads a demo receipt reference and actual cost, starts delivery, receives cash at handover, enters the PIN and confirms full cash received. Customer rates trip. Earnings show the full delivery fee: commission is zero. No online money is transferred.
-- To rebuild changes: npm run build -- --base=./, then copy dist contents and backend/api.php to the isolated Apache directory. Do not run schema.sql again on an existing DB.
+SaddarGo connects local customers with delivery partners who can shop in Saddar. Actual receipt amount plus agreed delivery fee is paid in cash, with zero platform commission.
 
-## Android / Play Store preparation
-- Mobile manifest and 192/512 px icon files are provided. Browser installation requires HTTPS (except localhost). The HTTP private LAN demo is for testing, not for public installation.
-- capacitor.config.json contains a provisional app ID and the dist web bundle. Android Studio/SDK is not installed at the standard locations checked. After preparing the SDK and confirming the app ID:
-  npm install @capacitor/core @capacitor/android
-  npm install -D @capacitor/cli
-  npm run build -- --base=./
-  npx cap add android
-  npx cap sync android
-  npx cap open android
-- Native app needs the future public HTTPS API (VITE_API_BASE), secure authentication, per-user data access, real verification, location permissions with consent, support and privacy policy. The current role-switch demo is intentionally not production-secure. Do not publish this demo or put real data in it. Build/sign an AAB only when ready, and meet current Google Play requirements.
+## Run on trusted local Wi-Fi
+
+1. Start XAMPP Apache and MySQL. Existing database: saddargo_demo.
+2. For a brand-new database, apply database/schema.sql and then database/001_auth.sql. For the existing database, apply only 001_auth.sql. The migration adds credentials and preserves old demo records.
+3. Copy config/local-db.example.php to config/local-db.php and configure a dedicated local database account. Keep this file out of Git and Apache's document root.
+4. Run npm ci and npm run build -- --base=./.
+5. Copy the dist contents plus backend/api.php and backend/auth.php into the isolated Apache app directory (D:/xampp/htdocs/saddargo-demo locally).
+6. Open http://localhost/saddargo-demo/. A phone on the same trusted Wi-Fi may use http://<laptop-private-IP>/saddargo-demo/.
+
+The login screen is mandatory. Register a fictional customer or delivery partner account, with name, email, phone, area and a password of at least 12 characters. The UI cannot switch between roles. Passwords are hashed at the server; the HTTP-only session cookie controls access. Account information is stored in the database; unauthenticated orders/actions return HTTP 401. Customers can only see their own orders; the partner can offer on available requests and access their assigned orders. Delivery PIN is not returned to partners. Existing legacy test rows are not exposed to registered accounts. There is no public admin account or anonymous marketplace access.
+
+## Important production boundary
+
+This remains a private LAN prototype, not a production service. Do not enter real personal details or passwords over LAN HTTP. Before a public rollout, configure HTTPS, verified accounts, account recovery, robust abuse/registration/PIN-attempt protections, retention/deletion, location consent, an admin authentication and audit flow, and test security. GitHub Pages is static and cannot execute PHP or host the database; until a real HTTPS backend is configured, its sign-in form must remain disabled. Never deploy the local DB config or real customer records.
 
 ## Testing
-TypeScript and Vite build passed. PHP syntax and PDO MySQL access verified. API and two-tab browser tests passed on 390px mobile, with the same order ID, bid/acceptance, two-way chat, budget cap, PIN, cash confirmation and rating. Two completed fictional QA orders remain in the database (four demo chat messages) as visible test evidence.
 
-## Clean source layout
-- `src/screens/` holds the welcome, marketplace, request, customer and delivery partner screens.
-- `src/components/market/` holds reusable UI and order chat; `src/styles/` holds the separate CSS files.
-- `src/market/model.ts` holds order rules and types; `backend/api.php` is the PHP server API; `database/schema.sql` is the original MySQL schema.
-- `config/local-db.php` is the local-only secret configuration (excluded from Git). `config/local-db.example.php` is the safe portable template.
-- `tests/` contains the XAMPP API and two-browser UI checks. These checks create fictional QA records; do not run them against real data.
-- `scripts/` includes the existing icon generator. `public/` contains mobile assets and `capacitor.config.json` prepares Android packaging.
-- `dist/` is the compiled bundle, and `node_modules/` contains installed dependencies. The previous source, logs and screenshots are archived separately on D:.
+TypeScript and Vite build. PHP lint. Tests/test-auth.mjs runs fictional account, authorization, order and chat checks on the isolated local auth-test URL (override SADDARGO_TEST_URL if needed). Tests/test-auth-ui.mjs checks the mobile frontend on localhost using a fresh headless Chrome profile. They create fictional QA records; do not run against real data. Earlier test-xampp-api.mjs and test-xampp-ui.mjs cover the previous anonymous demo only and must not be used with the authenticated API.
+
+## Android / Play Store preparation
+
+Mobile manifest and icons are included; capacitor.config.json contains provisional app ID and webDir. Install compatible Android Studio/SDK, then install Capacitor platform packages, build, cap add android, cap sync android, and cap open android. Public release needs the production HTTPS API and Google Play requirements; a signed AAB has not been generated.
